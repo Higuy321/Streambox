@@ -33,15 +33,7 @@ EOF
 xcodegen generate
 - name: Build Unsigned .app
 run: |
-xcodebuild clean build 
--project StreamBox.xcodeproj 
--scheme StreamBox 
--configuration Release 
--sdk iphoneos 
--derivedDataPath build 
-CODE_SIGN_IDENTITY="" 
-CODE_SIGNING_REQUIRED=NO 
-CODE_SIGNING_ALLOWED=NO
+xcodebuild clean build -project StreamBox.xcodeproj -scheme StreamBox -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
 - name: Package Unsigned .ipa
 run: |
 mkdir -p Payload
