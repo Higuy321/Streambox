@@ -1,46 +1,52 @@
 name: Build Unsigned IPA
+
 on:
-workflow_dispatch:
-push:
-branches: [ main ]
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
 jobs:
-build:
-runs-on: macos-latest
-steps:
-- name: Checkout repository
-uses: actions/checkout@v4
-- name: Generate Xcode Project with XcodeGen
-run: |
-brew install xcodegen
-cat <<EOF > project.yml
-name: StreamBox
-options:
-bundleIdPrefix: com.streambox
-targets:
-StreamBox:
-type: application
-platform: iOS
-deploymentTarget: "16.0"
-sources:
-- Sources
-settings:
-base:
-PRODUCT_BUNDLE_IDENTIFIER: com.streambox.app
-GENERATE_INFOPLIST_FILE: YES
-INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: YES
-CODE_SIGNING_ALLOWED: NO
-EOF
-xcodegen generate
-- name: Build Unsigned .app
-run: |
-xcodebuild clean build -project StreamBox.xcodeproj -scheme StreamBox -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
-- name: Package Unsigned .ipa
-run: |
-mkdir -p Payload
-cp -r build/Build/Products/Release-iphoneos/StreamBox.app Payload/
-zip -r StreamBox.ipa Payload
-- name: Upload Unsigned IPA Artifact
-uses: actions/upload-artifact@v4
-with:
-name: StreamBox-Unsigned-IPA
-path: StreamBox.ipa
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Xcode Project with XcodeGen
+        run: |
+          brew install xcodegen
+          cat <<EOF > project.yml
+          name: StreamBox
+          options:
+            bundleIdPrefix: com.streambox
+          targets:
+            StreamBox:
+              type: application
+              platform: iOS
+              deploymentTarget: "16.0"
+              sources:
+                - Sources
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.streambox.app
+                  GENERATE_INFOPLIST_FILE: YES
+                  INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: YES
+                  CODE_SIGNING_ALLOWED: NO
+          EOF
+          xcodegen generate
+
+      - name: Build Unsigned .app
+        run: |
+          xcodebuild clean build -project StreamBox.xcodeproj -scheme StreamBox -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+
+      - name: Package Unsigned .ipa
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/StreamBox.app Payload/
+          zip -r StreamBox.ipa Payload
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StreamBox-Unsigned-IPA
+          path: StreamBox.ipa
