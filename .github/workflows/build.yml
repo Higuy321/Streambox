@@ -32,7 +32,7 @@ PRODUCT_BUNDLE_IDENTIFIER: com.streambox.app
 GENERATE_INFOPLIST_FILE: YES
 INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads: YES
 CODE_SIGNING_ALLOWED: NO
-EOF
+EOF.         
           xcodegen generate
 
       - name: Build Unsigned .app
